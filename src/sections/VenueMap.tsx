@@ -35,6 +35,8 @@ const HEART = "M50 62.5 C 47 56.5, 40.5 56.5, 40.5 62 C 40.5 67, 46 70.5, 50 74 
 /** Seconds: threads arrive ~2.75; heart drawn by ~3.5; beats; gathers into the knot. */
 const HEART_AT = 2.75;
 const KNOT_AT = 4.7;
+/** Pixels of map hidden above the window, enough to hide Google’s place card. */
+const MAP_OVERSCAN = 220;
 
 const THREADS = [
   "M -4 121 C 14 118, 26 108, 21 98 C 16 88, 30 79, 41 84 C 53 89, 59 77, 50 62.5",
@@ -107,15 +109,18 @@ function VenueCard({ venue, eventNames }: { venue: Venue; eventNames: string[] }
           ref={windowRef}
           className="relative aspect-[4/5] overflow-hidden rounded-t-full border border-gold/45 bg-night shadow-[0_40px_90px_-30px_rgba(184,69,90,0.55)]"
         >
+          {/* The frame runs MAP_OVERSCAN px above the window, so Google's place card
+              (top-left) stays out of sight; the map is centred lower to keep the pin in the window's middle. */}
           <iframe
-            src={mapsEmbedUrl(venue)}
+            src={mapsEmbedUrl(venue, { pinDownPx: MAP_OVERSCAN / 2 })}
+            style={{ top: -MAP_OVERSCAN, height: `calc(100% + ${MAP_OVERSCAN}px)` }}
             title={`Map showing ${venue.name}`}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             tabIndex={exploring ? 0 : -1}
             // A night-time map: inverted, then hue-turned back so the pin stays red.
             className={cn(
-              "absolute inset-0 size-full border-0 [filter:invert(0.9)_hue-rotate(185deg)_saturate(0.6)_brightness(0.95)_contrast(0.9)]",
+              "absolute inset-x-0 w-full border-0 [filter:invert(0.9)_hue-rotate(185deg)_saturate(0.6)_brightness(0.95)_contrast(0.9)]",
               !exploring && "pointer-events-none",
             )}
           />

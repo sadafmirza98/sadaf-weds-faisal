@@ -58,7 +58,7 @@ export const events: WeddingEvent[] = [
     id: "reception",
     kicker: "The Celebration",
     name: "Reception",
-    start: "2026-12-19T20:00",
+    start: "2026-12-19T19:00",
     end: "2026-12-19T23:00",
     venue: banquet,
     note: "A feast and an evening of joy with everyone we love, to celebrate our new beginning.",

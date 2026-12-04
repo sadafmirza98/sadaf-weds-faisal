@@ -5,16 +5,15 @@ import { wedding } from "@/config/wedding";
 import type { WeddingEvent } from "@/types/wedding";
 import { Reveal } from "@/components/animations/Reveal";
 import { planDay } from "@/lib/calendar";
-import { formatLongDate, formatTime, formatTimeRange, weekdayOf, parseLocal, zonedTimeToUtc } from "@/lib/time";
+import { formatLongDate, formatTimeRange, weekdayOf, parseLocal } from "@/lib/time";
 
 /**
  * One day of celebrations as a single editorial spread: the date, the
- * evening's timeline (each event plus extra moments such as the Rukhsati),
- * one venue, and links down to the venue map and the Save the Date calendar.
+ * time from start to finish, one venue, and links down to the venue map and the Save the Date calendar.
  * `events` are the guest's events on that day, in time order.
  */
 export function EventComposition({ events }: { events: WeddingEvent[] }) {
-  const { first, names, timed, moments, end, venue } = planDay(events);
+  const { first, names, timed, end, venue } = planDay(events);
 
   return (
     <article aria-labelledby="day-title" className="relative grid items-start gap-8 py-12 sm:gap-10 sm:py-16 lg:grid-cols-12 lg:gap-12 lg:py-20">
@@ -46,29 +45,6 @@ export function EventComposition({ events }: { events: WeddingEvent[] }) {
       {/* Timeline, venue and calendar */}
       <Reveal delay={0.15} className="relative lg:col-span-6 lg:col-start-7">
         <p className="font-display text-[1.35rem] italic leading-relaxed text-ivory/85 text-pretty">{first.description}</p>
-
-        {moments.length > 1 && (
-          <div className="mt-10">
-            <p className="eyebrow text-gold/80">The evening</p>
-            <ol className="relative mt-6 space-y-6 before:absolute before:bottom-2 before:left-[6.25rem] before:top-2 before:w-px before:bg-gradient-to-b before:from-gold/50 before:via-gold/25 before:to-transparent sm:before:left-[7.25rem]">
-              {moments.map((item) => (
-                <li key={item.time + item.title} className="relative grid grid-cols-[5.5rem_1fr] items-baseline gap-6 sm:grid-cols-[6.5rem_1fr]">
-                  <time
-                    dateTime={zonedTimeToUtc(item.time, wedding.timeZone).toISOString()}
-                    className="text-right font-serif text-sm uppercase tracking-[0.12em] text-gold"
-                  >
-                    {formatTime(item.time)}
-                  </time>
-                  <span aria-hidden="true" className="absolute left-[6.25rem] top-[0.45rem] size-[7px] -translate-x-1/2 rotate-45 border border-gold bg-obsidian sm:left-[7.25rem]" />
-                  <div className="pl-1">
-                    <p className="font-display text-2xl italic leading-none text-ivory">{item.title}</p>
-                    {item.note && <p className="mt-1.5 text-sm leading-relaxed text-ivory/55">{item.note}</p>}
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </div>
-        )}
 
         <dl className="mt-10 border-y border-gold/12">
           <div className="grid gap-2 py-6 sm:grid-cols-[9rem_1fr] sm:gap-6">

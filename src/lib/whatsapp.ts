@@ -14,18 +14,22 @@ export function whatsappUrl(phone: string, text?: string) {
   return text ? `${base}?text=${encodeURIComponent(text)}` : base;
 }
 
-function eventLabel(e: WeddingEvent) {
-  const p = parseLocal(e.start);
-  const when = `${weekdayOf(e.start).slice(0, 3)} ${p.day} ${monthOf(e.start).slice(0, 3)}`;
-  return `${e.name} (${when}${hasTime(e.start) ? `, ${formatTime(e.start)}` : ""})`;
+/** "Nikah & Reception (Sat 19 Dec, 7:00 pm)": events that start together share one entry. */
+function eventLabels(events: WeddingEvent[]) {
+  const byStart = new Map<string, string[]>();
+  for (const e of events) byStart.set(e.start, [...(byStart.get(e.start) ?? []), e.name]);
+  return [...byStart].map(([start, names]) => {
+    const when = `${weekdayOf(start).slice(0, 3)} ${parseLocal(start).day} ${monthOf(start).slice(0, 3)}`;
+    return `${joinNames(names, " & ")} (${when}${hasTime(start) ? `, ${formatTime(start)}` : ""})`;
+  });
 }
 
 /** The RSVP as a WhatsApp message the guest sends themselves. Lists the events on their invite. */
 export function rsvpMessage(v: RsvpFormValues, invited: WeddingEvent[]) {
   const lines = [`Hi! RSVP for ${coupleNames}'s wedding`, "", `Name: ${v.name}`];
   lines.push(v.attending === "yes" ? "Reply: Joyfully accepts" : "Reply: Regretfully declines");
-  if (v.attending === "yes") lines.push(`Guests: ${v.attendees} (including me)`);
-  lines.push(`Invited to: ${invited.map(eventLabel).join(", ")}`);
+  if (v.attending === "yes") lines.push(`Guests: ${v.attendees} (including me)`, `Food: ${v.food}`);
+  lines.push(`Invited to: ${eventLabels(invited).join(", ")}`);
   if (v.message) lines.push("", `Message: ${v.message}`);
   return lines.join("\n");
 }

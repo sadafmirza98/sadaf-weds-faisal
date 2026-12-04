@@ -8,7 +8,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 import { wedding } from "@/config/wedding";
 import { useInvite } from "@/components/layout/InviteProvider";
 import { WaxSeal } from "@/components/art/WaxSeal";
-import { rsvpSchema, type RsvpFormInput, type RsvpFormValues } from "@/components/rsvp/schema";
+import { FOOD_OPTIONS, rsvpSchema, type RsvpFormInput, type RsvpFormValues } from "@/components/rsvp/schema";
 import { formatLongDate, zonedTimeToUtc } from "@/lib/time";
 import { rsvpMessage, whatsappUrl } from "@/lib/whatsapp";
 import { listedEvents } from "@/lib/invite-copy";
@@ -22,6 +22,7 @@ const defaults: RsvpFormInput = {
   name: "",
   attending: undefined as unknown as "yes",
   attendees: 1,
+  food: FOOD_OPTIONS[0],
   message: "",
 };
 
@@ -53,6 +54,7 @@ export function RsvpForm() {
   });
 
   const attending = useWatch({ control, name: "attending" });
+  const food = useWatch({ control, name: "food" });
   const message = useWatch({ control, name: "message" }) ?? "";
 
   useEffect(() => {
@@ -227,7 +229,7 @@ export function RsvpForm() {
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
                   transition={{ duration: 0.6, ease: EASE }}
-                  className="space-y-9 overflow-hidden"
+                  className="flex flex-wrap items-start gap-x-10 gap-y-9 overflow-hidden"
                 >
                   <Controller
                     control={control}
@@ -268,6 +270,31 @@ export function RsvpForm() {
                       );
                     }}
                   />
+
+                  <fieldset>
+                    <legend className="eyebrow text-gold/90">Food preference</legend>
+                    <div className="mt-4 flex gap-2">
+                      {FOOD_OPTIONS.map((option) => (
+                        <label
+                          key={option}
+                          className={cn(
+                            "flex h-11 cursor-pointer items-center gap-2.5 rounded-full border px-4 transition-colors duration-500",
+                            food === option ? "border-gold bg-wine/35 text-ivory" : "border-ivory/15 text-ivory/70 hover:border-gold/50",
+                            "has-[:focus-visible]:outline has-[:focus-visible]:outline-1 has-[:focus-visible]:outline-offset-4 has-[:focus-visible]:outline-gold",
+                          )}
+                        >
+                          <input type="radio" value={option} className="sr-only" {...register("food")} />
+                          <span
+                            aria-hidden="true"
+                            className={cn("grid size-3.5 shrink-0 place-items-center rounded-full border transition-colors", food === option ? "border-gold" : "border-ivory/40")}
+                          >
+                            <span className={cn("size-1.5 rounded-full bg-gold transition-transform duration-300", food === option ? "scale-100" : "scale-0")} />
+                          </span>
+                          <span className="whitespace-nowrap font-display text-lg italic">{option}</span>
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
                 </motion.div>
               )}
             </AnimatePresence>

@@ -1,5 +1,5 @@
 import type { LocalDateTime, WeddingEvent } from "@/types/wedding";
-import { formatTime, hasTime, parseLocal, zonedTimeToUtc } from "@/lib/time";
+import { hasTime, parseLocal, zonedTimeToUtc } from "@/lib/time";
 import { mapsUrl } from "@/lib/maps";
 import { joinNames } from "@/lib/utils";
 
@@ -71,12 +71,7 @@ export function planDay(events: WeddingEvent[]) {
     start: first.start,
     end,
     venue,
-    description: [
-      first.description,
-      moments.length > 1 ? moments.map((m) => `${formatTime(m.time)}  ${m.title}`).join("\n") : "",
-    ]
-      .filter(Boolean)
-      .join("\n\n"),
+    description: first.description,
   };
 
   return { first, names, timed, moments, end, venue, calendarEvent };
