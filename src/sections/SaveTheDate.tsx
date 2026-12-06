@@ -88,8 +88,10 @@ function DayCell({ day, names, primary }: { day: number; names?: string[]; prima
         animate={primary && !beating && !reduce ? { scale: [1, 1.12, 1, 1.08, 1] } : { scale: 1 }}
         transition={primary && !beating ? { duration: 1.6, repeat: Infinity, repeatDelay: 1.4, ease: "easeInOut" } : { duration: 0.2 }}
       >
-        <span data-beat className="block size-full">
-          <Heart filled={primary} className="size-full drop-shadow-[0_0_10px_rgba(184,69,90,0.55)]" />
+        {/* Sized by width, not height: Safari can't resolve a % height here (absolute child
+            of a grid button), so a height-based heart grew to 150px and sat a row too low. */}
+        <span data-beat className="block w-full">
+          <Heart filled={primary} className="block h-auto w-full drop-shadow-[0_0_10px_rgba(184,69,90,0.55)]" />
         </span>
       </motion.span>
       {number}
